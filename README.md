@@ -72,11 +72,10 @@ docker run --rm hello-world
 ### 1.2 Get this repository (once)
 
 ```bash
-git clone -b enpm662 https://github.com/rishimehta17/Project_2_Example_ur3e_curve_tracer.git ~/ENPM662_mrc
+git clone https://github.com/rishimehta17/enpm662_mrc.git ~/ENPM662_mrc
 cd ~/ENPM662_mrc/docker
 ```
-
-The `-b enpm662` part is required: this repository's default branch is something else. On lab PCs the
+On lab PCs the
 repository may already be in `~/rosPackages/ENPM662_mrc`. If so, use that path instead of
 `~/ENPM662_mrc` everywhere below.
 
@@ -246,7 +245,6 @@ as in the lab: UR driver, then the pendant program, then the `ur3e_mrc` package,
    ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur3e robot_ip:=192.168.77.22
    ```
 
-   `ur3e_mrc.yaml` is the lab's calibration file for the arm. 
 
 2. **On the teaching pendant**, start the program that allows ROS 2 control:
    `Programs → URCaps → External Control → Control_by_MRC_ur3e_pc`, and press play.
