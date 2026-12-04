@@ -14,3 +14,8 @@
 !ur3e_mrc_msgs/**
 !ur3e_curve_tracer/
 !ur3e_curve_tracer/**
+!ur3e_traj_tools/
+!ur3e_traj_tools/**
+!student_csv/
+student_csv/*
+!student_csv/README.md

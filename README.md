@@ -19,8 +19,9 @@ course name is named `enpm662`.
 2. [Part 1: Set up the environment](#part-1-set-up-the-environment)
 3. [Part 2: Simulation (Gazebo)](#part-2-simulation-gazebo)
 4. [Part 3: The real UR3e (lab)](#part-3-the-real-ur3e-lab)
-5. [How the curve tracer works](#how-the-curve-tracer-works)
-6. [Troubleshooting](#troubleshooting)
+5. [Part 4: Running a student's CSV](#part-4-running-a-students-csv)
+6. [How the curve tracer works](#how-the-curve-tracer-works)
+7. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -35,6 +36,8 @@ course name is named `enpm662`.
 | `src/ur3e_mrc`, `src/ur3e_mrc_sim`, `src/ur3e_mrc_msgs` | Helper nodes and messages (`/ur3e/command`) for the real robot and for simulation. |
 | `src/mrc_gazebo_plugins` | Gazebo vacuum gripper plugin. |
 | `src/ur3e_curve_tracer` | **Our package:** `trace_curve` and `live_plot`. |
+| `src/ur3e_traj_tools` | Plays a student's recorded CSV trajectory in Gazebo or on the real robot (`play_trajectory`). |
+| `src/student_csv` | Put the students' CSV files here (not committed to git). See [Part 4](#part-4-running-a-students-csv). |
 
 The container has two workspaces:
 
@@ -276,6 +279,69 @@ as in the lab: UR driver, then the pendant program, then your code.
 **If you press the emergency stop while the computer is in control**, the driver connection breaks.
 Close the driver, release the e-stop (twist the knob until it pops up), release the brakes with the
 arm button, and repeat from step 1. Report any damage to a TA or the lab manager right away.
+
+---
+
+## Part 4: Running a student's CSV
+
+Students record their robot's motion in their own simulation with
+[ur3e_traj_tools](https://github.com/rishimehta17/ur3e_traj_tools) and bring a CSV file (time and
+the 6 joint angles). The same package is in `src/ur3e_traj_tools`, so it is built with the rest of
+the workspace. You run the student's file, not their code: first in Gazebo, then on the real robot.
+
+### 4.1 Add the CSV files
+
+On the lab PC (not in the container), copy the files into `src/student_csv/`:
+
+```bash
+cp ~/Downloads/firstname_lastname.csv ~/rosPackages/ENPM662_mrc/src/student_csv/
+```
+
+- The container sees them immediately: no rebuild needed. Copy a new version over the old one to update it.
+- The CSV files are **not** committed to git (`src/.gitignore`). They stay on this PC, also after
+  `git pull`, until you delete them.
+
+### 4.2 Check it in Gazebo
+
+Start the container and build as in [2.1](#21-start-the-container), then:
+
+```bash
+# Pane 1
+ros2 launch enpm662_gazebo enpm662_ur3e_cubes.launch.py
+
+# Pane 2 (from ~/enpm662_ws)
+ros2 run ur3e_traj_tools play_trajectory --ros-args -p use_sim_time:=true -p file:=src/student_csv/firstname_lastname.csv
+```
+
+`play_trajectory` checks the file first (joint limits, joint speed, tool height) and sends nothing
+if a check fails. Otherwise it prints a summary and waits for **Enter**, moves slowly to the first
+row of the file, and plays it. It ends with `Done, error code 0 (0 = OK)`. Watch the whole motion:
+only run it on the robot if it looks right in Gazebo.
+
+If a check fails on joint speed, the message says how much slower it has to be played, for example
+`Play it at speed 0.85 or slower`: add `-p speed:=0.5`.
+
+### 4.3 Run it on the real robot
+
+Follow [Part 3](#part-3-the-real-ur3e-lab) (safety checklist, 3.1, then steps 1 and 2 of 3.2: UR
+driver and pendant program). Then, instead of `trace_curve`:
+
+```bash
+# Pane 3
+ros2 run ur3e_traj_tools play_trajectory --ros-args -p file:=src/student_csv/firstname_lastname.csv -p speed:=0.5 -p min_tool_z:=0.12
+```
+
+- No `use_sim_time`. `speed:=0.5` plays the file at half speed, on top of the pendant's speed slider.
+- `min_tool_z:=0.12` keeps the flange at least 12 cm above the robot base, so the vacuum tool stays
+  clear of the table.
+- Before pressing **Enter**, read the line `First: move to the first row in ... s (largest joint
+  change ... rad)`. A large change means a large move to the start pose: check that it is clear.
+- First time on a PC? Run the package's example first: `-p file:=src/ur3e_traj_tools/examples/infinity.csv`
+  (the curve tracer's motion).
+- Only the arm is played: gripper (`io_0`) commands are not in the CSV.
+
+Shut down as in step 4 of 3.2.
+
 ---
 
 ## How the curve tracer works
