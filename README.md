@@ -202,7 +202,7 @@ container is deleted when you leave it.
 **Run it in simulation first.** Only run on the real arm after your simulation works. The same
 `trace_curve` code is used; the only difference is that you do **not** pass `use_sim_time:=true`.
 The container is started the same way as in simulation, and the robot is driven with the same steps
-as in the lab: UR driver, then the pendant program, then the `ur3e_mrc` package, then your code.
+as in the lab: UR driver, then the pendant program, then your code.
 
 ### Safety checklist
 
@@ -211,8 +211,6 @@ as in the lab: UR driver, then the pendant program, then the `ur3e_mrc` package,
   trajectory is scaled by it.
 - The curve is drawn within about ±10 cm of HOME, tool pointing down. Clear that area: no cables,
   tools or people within reach of the arm.
-- HOME is where the trajectory starts. Move the arm to HOME **before** you draw (step 5 below).
-  Check that the path from its current pose to HOME is clear first.
 - Stop immediately (e-stop) if the motion looks wrong. Don't try to correct it by running more commands.
 - Never stand inside the arm's reach while it is powered, and never bypass an interlock or remove a guard.
 - Free drive (the black button on the back of the pendant): move the arm **slowly**. Moving it too
@@ -255,17 +253,7 @@ as in the lab: UR driver, then the pendant program, then the `ur3e_mrc` package,
    stop the driver and start again from step 1.
 
 
-3. **Check that the trajectory controller is active** (pane 3):
-
-   ```bash
-   ros2 control list_controllers
-   ```
-
-   `scaled_joint_trajectory_controller` must be `active`. This is the controller `trace_curve`
-   sends the trajectory to, in simulation and on the robot.
-
-
-4. **Watch the tool path** (pane 4) and **draw** (pane 3):
+3. **Watch the tool path** (pane 4) and **draw** (pane 3):
 
    ```bash
    # Pane 4
@@ -278,7 +266,7 @@ as in the lab: UR driver, then the pendant program, then the `ur3e_mrc` package,
    Draw another curve the same way as in simulation, for example
    `ros2 run ur3e_curve_tracer trace_curve --ros-args -p x:="cos(t)" -p y:="sin(t)"`.
 
-5. **Shut down:**
+4. **Shut down:**
    1. `Ctrl+C` in each pane, and stop the program on the pendant.
    2. On the pendant, open the **Move** screen and tap **Home** (bottom middle). Hold **Move to
       new position** until the robot is fully in position and the screen says the move is done.
