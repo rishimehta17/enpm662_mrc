@@ -311,9 +311,22 @@ Check inside the container with `ls ~/enpm662_ws/src/student_csv/`.
 - The CSV files are **not** committed to git (`src/.gitignore`). They stay on this PC, also after
   `git pull`, until you delete them.
 
-### 4.2 Check it in Gazebo
+Check each file in this order: **RViz, then Gazebo, then the real robot.** Start the container
+and build as in [2.1](#21-start-the-container) first. Run every command from `~/enpm662_ws`.
 
-Start the container and build as in [2.1](#21-start-the-container), then:
+### 4.2 Look at it in RViz
+
+Nothing moves and no simulation is needed (do **not** run Gazebo at the same time):
+
+```bash
+ros2 launch ur3e_traj_tools preview.launch.py csv:=src/student_csv/firstname_lastname.csv
+```
+
+RViz shows the UR3e playing the file in a loop, and the tool path as an orange line. Check that the
+motion looks like what the student described. Stop with `Ctrl+C` (a red `process has died` line
+at that point is normal).
+
+### 4.3 Play it in Gazebo
 
 ```bash
 # Pane 1
@@ -331,7 +344,7 @@ only run it on the robot if it looks right in Gazebo.
 If a check fails on joint speed, the message says how much slower it has to be played, for example
 `Play it at speed 0.85 or slower`: add `-p speed:=0.5`.
 
-### 4.3 Run it on the real robot
+### 4.4 Run it on the real robot
 
 Follow [Part 3](#part-3-the-real-ur3e-lab) (safety checklist, 3.1, then steps 1 and 2 of 3.2: UR
 driver and pendant program). Then, instead of `trace_curve`:
