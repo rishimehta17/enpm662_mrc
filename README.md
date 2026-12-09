@@ -297,7 +297,17 @@ On the lab PC (not in the container), copy the files into `src/student_csv/`:
 cp ~/Downloads/firstname_lastname.csv ~/rosPackages/ENPM662_mrc/src/student_csv/
 ```
 
-- The container sees them immediately: no rebuild needed. Copy a new version over the old one to update it.
+`src/` is shared with the container, so the files are visible inside it right away, even while the
+container is running:
+
+| On the lab PC | In the container |
+|---|---|
+| `~/rosPackages/ENPM662_mrc/src/student_csv/` | `~/enpm662_ws/src/student_csv/` |
+
+Check inside the container with `ls ~/enpm662_ws/src/student_csv/`.
+
+- No rebuild or restart needed. Copy a new version over the old one to update it.
+- Copy into the same repository folder whose `docker/` you started the container from.
 - The CSV files are **not** committed to git (`src/.gitignore`). They stay on this PC, also after
   `git pull`, until you delete them.
 
